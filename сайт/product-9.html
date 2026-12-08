@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Товар — ДоставОчка</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <a href="index.html" class="logo">Достав<span>Очка</span></a>
+      <nav class="nav">
+        <a href="index.html">Все товары</a>
+        <a href="categories.html">Категории</a>
+      </nav>
+      <form class="search" action="search.html">
+        <input type="search" name="q" id="search-input" placeholder="Найти товар..." autocomplete="off">
+        <button type="submit" aria-label="Найти"></button>
+      </form>
+      <a href="cart.html" class="cart-link">
+        Корзина <span class="cart-count" id="cart-count">0</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="product-container"></div>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="cart.js"></script>
+  <script src="page.js"></script>
+  <script>
+    const productId = 9;
+    const p = getProduct(productId);
+    document.title = p.name + ' — ДоставОчка';
+    document.getElementById('product-container').innerHTML = renderProductPage(p);
+    bindGallery(p);
+    updateCartCount();
+  </script>
+</body>
+</html>

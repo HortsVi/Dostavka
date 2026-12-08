@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Корзина — ДоставОчка</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <a href="index.html" class="logo">Достав<span>Очка</span></a>
+      <nav class="nav">
+        <a href="index.html">Все товары</a>
+        <a href="categories.html">Категории</a>
+      </nav>
+      <form class="search" action="search.html">
+        <input type="search" name="q" id="search-input" placeholder="Найти товар..." autocomplete="off">
+        <button type="submit" aria-label="Найти"></button>
+      </form>
+      <a href="cart.html" class="cart-link">
+        Корзина <span class="cart-count" id="cart-count">0</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>Корзина</h1>
+    <div id="cart-content"></div>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="cart.js"></script>
+  <script src="page.js"></script>
+  <script>
+    function renderCart() {
+      const cart = getCart();
+      const el = document.getElementById('cart-content');
+
+      if (!cart.length) {
+        el.innerHTML = `
+          <p class="empty">Корзина пуста</p>
+          <a href="index.html" class="btn btn-primary">Перейти к товарам</a>`;
+        return;
+      }
+
+      let total = 0;
+      const rows = cart.map(item => {
+        const p = getProduct(item.id);
+        if (!p) return '';
+        const sum = p.price * item.qty;
+        total += sum;
+        return `
+          <div class="cart-row">
+            <img src="${p.images[0]}" alt="${esc(p.name)}">
+            <div class="cart-info">
+              <a href="product-${p.id}.html">${esc(p.name)}</a>
+              <div class="muted">${fmt(p.price)} × ${item.qty} = ${fmt(sum)}</div>
+            </div>
+            <div class="qty">
+              <button data-dec="${p.id}" aria-label="Уменьшить">−</button>
+              <span>${item.qty}</span>
+              <button data-inc="${p.id}" aria-label="Увеличить">+</button>
+            </div>
+            <button class="remove" data-remove="${p.id}" aria-label="Удалить">✕</button>
+          </div>`;
+      }).join('');
+
+      el.innerHTML = `
+        <div class="cart">${rows}</div>
+        <div class="cart-total">Итого: <b>${fmt(total)}</b></div>
+        <div class="cart-actions">
+          <button class="btn" id="clear-cart">Очистить корзину</button>
+          <button class="btn btn-primary" id="checkout">Оформить заказ</button>
+        </div>`;
+    }
+
+    document.getElementById('cart-content').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.dataset.inc)          { changeQty(Number(btn.dataset.inc),  1); renderCart(); }
+      else if (btn.dataset.dec)     { changeQty(Number(btn.dataset.dec), -1); renderCart(); }
+      else if (btn.dataset.remove)  { removeFromCart(Number(btn.dataset.remove)); renderCart(); }
+      else if (btn.id === 'clear-cart') { clearCart(); renderCart(); }
+      else if (btn.id === 'checkout') {
+        if (!getCart().length) return;
+        alert('Заказ оформлен! Спасибо за покупку!');
+        clearCart();
+        renderCart();
+      }
+    });
+
+    renderCart();
+    updateCartCount();
+  </script>
+</body>
+</html>
